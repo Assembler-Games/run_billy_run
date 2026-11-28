@@ -121,18 +121,10 @@ drawBilly:
 	#load what frame we're on (input) from currentFrame
 	lw $t9, currentFrame	
 
-	beq $t9, 1, frame1
-	beq $t9, 2, frame1
-	beq $t9, 3, frame1
-	beq $t9, 4, frame2	
-	beq $t9, 5, frame2	
-	beq $t9, 6, frame2	
-	beq $t9, 7, frame3
-	beq $t9, 8, frame3
-	beq $t9, 9, frame3
-	beq $t9, 10, frame4
-	beq $t9, 11, frame4
-	beq $t9, 12, frame4
+	ble $t9, 3, frame1
+	ble $t9, 6, frame2	
+	ble $t9, 9, frame3
+	ble $t9, 12, frame4
 
 	frame1:
 		la $s1, billyF1
