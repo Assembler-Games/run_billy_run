@@ -50,6 +50,18 @@ gameLoop:
 	#calculate and update billy's position if billy is jumping
 	jal updateBillyPhysics
 
+	#move the obstacle
+	jal moveObstacle
+
+	#check collision first
+	jal checkCollision
+
+	#when collision happened, game over
+	bne $v0, $zero, gameOver
+
+	#no collison, update the score
+	jal updateScore
+
 	# update obstacle -> move original obstacle leftwards
 	jal updateObstacle
 	
