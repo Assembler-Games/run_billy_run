@@ -19,9 +19,12 @@ screenGray: .word 0x00C0C0C0
 .eqv SKY 0x90D5FF
 
 .eqv OUTLINE 0x6A462E
-.eqv FUR 0x736249		
+.eqv FUR 	0x736249		
 .eqv SHADOW 0x3C2C25	
-.eqv HAIR 0x000000		
+.eqv HAIR 	0x000000		
+.eqv YELLOW 0xFFFF00
+.eqv HAYBALE_WIDTH 8
+.eqv HAYBALE_HEIGHT 6
 
 #Draw the frames by creating a matrix which stores the ID of colors
 # 0 --> transparent (skip pixel)
@@ -29,6 +32,8 @@ screenGray: .word 0x00C0C0C0
 # 2 --> fur		light brown
 # 3 --> leg shadows	dark brown
 # 4 --> mane/tail/eye	black
+# 5 --> yellow
+
 billyF1:	#15 x 13
 	.word 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0
 	.word 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 4, 4, 0
@@ -88,6 +93,15 @@ billyF4:
 	.word 0, 1, 1, 0, 0, 3, 3, 0, 0, 0, 3, 0, 0, 0, 0
 	.word 1, 1, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0
 	.word 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+obstacleF1:
+	.word 5, 5, 2, 5, 5, 2, 5, 5
+	.word 5, 5, 2, 5, 5, 2, 5, 5
+	.word 5, 5, 2, 5, 5, 2, 5, 5
+	.word 5, 5, 2, 5, 5, 2, 5, 5
+	.word 5, 5, 2, 5, 5, 2, 5, 5
+	.word 5, 5, 2, 5, 5, 2, 5, 5
+
 
 	
 
@@ -402,9 +416,9 @@ drawPixel:
     	jr $ra
 
 #===========================================
-# Function:draw Billy graphic frame by frame
-# Purpose: 
-# Inputs: 
+# Function: calculateAddress(a0, a1)
+# Purpose: get address of pixel at (x, y)
+# Inputs: $a0=x, $a1=y
 #===========================================
 
 calculateAddress:
@@ -415,7 +429,7 @@ calculateAddress:
     	li $s0, SCREEN_WIDTH
 
     	# Calculate y * width
-    	mul $s1, $a1, $s0
+    	mul $s1, $s0, $a1
 
     	# Add x to it
     	add $s1, $s1, $a0
@@ -432,10 +446,106 @@ calculateAddress:
 
 		move $v0, $s2
 
-		lw $ra 0($sp)
+		lw $ra, 0($sp)
+		addi $sp, $sp, 4
+
+		jr $ra
+
+#===========================================
+# Function: drawHayBale(a0, a1)
+# Purpose: draw haybale at (x, y)
+# Inputs: $a0=x, $a1=y
+#===========================================
+drawHayBale:
+		addi $sp, $sp, -4
+		sw $ra, 0($sp)
+		
+		bltz $a0, returnDrawHayBale # if x < 0, skip drawing
+		jal calculateAddress
+		move $s0, $v0
+		
+		li $t1, 0 			# row counter
+		li $t2, 0			# col counter
+
+		la $s1, obstacleF1	# load sprite array base address
+
+loopObsRow:
+		li $t2, 0 			# reset col counter
+
+loopObsPixel:
+		lw $t3, 0($s1) 		# load the color value in current element
+
+		beq $t3, 5, loadColorYellow # if value in $t3 is 5 load yellow color
+		beq $t3, 2, loadColorBrown # if value in $t3 is 2 load brown color
+
+
+loadColorYellow:
+		li COLOR, YELLOW
+		sw COLOR, 0($s0)
+		j colorNextObsPix # skip if not yellow
+loadColorBrown:
+		li COLOR, FUR
+		sw COLOR, 0($s0)
+		j colorNextObsPix # skip if not yellow
+
+colorNextObsPix:
+		addi $t2, $t2, 1	# increment to next col index
+		addi $s0, $s0, 4	# increment to next pixel address
+		addi $s1, $s1, 4	# increment to next element in obstacleFrame
+		
+		blt $t2, HAYBALE_WIDTH, loopObsPixel
+
+		addi $t1, $t1, 1
+		addi $s0, $s0, 480
+
+		blt  $t1, HAYBALE_HEIGHT, loopObsRow
+		
+returnDrawHayBale:
+		lw $ra, 0($sp)
 		addi $sp, $sp, 4
 
 		jr $ra
 
 
-	
+#===========================================
+# Function: eraseHayBale(a0, a1)
+# Purpose: draw haybale at (x, y)
+# Inputs: $a0=x, $a1=y
+#===========================================
+eraseHayBale:
+		addi $sp, $sp, -4
+		sw $ra, 0($sp)
+		
+		bltz $a0, returnEraseHayBale # if x < 0, skip drawing
+		jal calculateAddress
+		move $s0, $v0
+		
+		li $t1, 0 			# row counter
+		li $t2, 0			# col counter
+
+		li COLOR, SKY
+
+eraseLoopObsRow:
+		li $t2, 0 			# reset col counter
+
+eraseLoopObsPixel:
+		sw COLOR, 0($s0)
+
+		addi $t2, $t2, 1	# increment to next col index
+		addi $s0, $s0, 4	# increment to next pixel address
+
+
+		blt $t2, HAYBALE_WIDTH, eraseLoopObsPixel
+
+		addi $t1, $t1, 1
+		addi $s0, $s0, 480
+
+		blt  $t1, HAYBALE_HEIGHT, eraseLoopObsRow
+		
+returnEraseHayBale:
+		lw $ra, 0($sp)
+		addi $sp, $sp, 4
+
+		jr $ra
+
+

@@ -133,8 +133,7 @@ obstacleEraseLoop:
         bltz $t6, obstacleEraseNext
         move $a0, $t6
         lw $a1, obstacleY
-        li $a2, SKY
-        jal drawPixel
+        jal eraseHayBale
 obstacleEraseNext:
         addiu $t4, $t4, 4
         addiu $t5, $t5, -1
@@ -154,8 +153,7 @@ obstacleDrawLoop:
         bltz $t6, obstacleDrawNext
         move $a0, $t6
         lw $a1, obstacleY
-        lw $a2, obstacleColor
-        jal drawPixel
+        jal drawHayBale
 obstacleDrawNext:
         addiu $t4, $t4, 4
         addiu $t5, $t5, -1
@@ -181,6 +179,8 @@ checkCollision:
         # Load Billy's minimum boundaries
         lw $t0, billyX
         lw $t1, billyY
+
+        addi $t0, $t0, 3
 
         # Calculate Billy's max boundaries
         addiu $t2, $t0, BILLY_WIDTH

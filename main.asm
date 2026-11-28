@@ -68,8 +68,8 @@ gameLoop:
 	#when collision happened, game over
 	bne $v0, $zero, gameOver
 	
-    # delay between frames
-    li $v0, 32
+    	# delay between frames
+    	li $v0, 32
 	li $a0, FRAME_DELAY
 	syscall
 
@@ -80,12 +80,12 @@ gameOver:
     	jal printFinalScore
 
 	#Ask if the player wants to restart
-    	jal askRestart
+    	#jal askRestart
 
 	#restart the game when $v0==1
-	li $t0, 1
+	#li $t0, 1
 	
-    beq $v0, $t0, startNewGame
+    #beq $v0, $t0, startNewGame
 	#quit the game
 	j quitGame
 

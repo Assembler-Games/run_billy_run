@@ -15,8 +15,8 @@
 .eqv BILLY_GRAVITY 1
 
 # obstacle's Constants
-.eqv OBSTACLE_WIDTH 1
-.eqv OBSTACLE_HEIGHT 1
+.eqv OBSTACLE_WIDTH 4
+.eqv OBSTACLE_HEIGHT 4
 .eqv NUMBER_OF_OBSTACLES 5
 
 # Screen Constants
