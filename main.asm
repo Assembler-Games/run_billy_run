@@ -50,14 +50,6 @@ gameLoop:
 	#calculate and update billy's position if billy is jumping
 	jal updateBillyPhysics
 
-	#move the obstacle
-	jal moveObstacle
-
-	#check collision first
-	jal checkCollision
-
-	#when collision happened, game over
-	bne $v0, $zero, gameOver
 
 	#no collison, update the score
 	jal updateScore
@@ -68,16 +60,16 @@ gameLoop:
 	# draw billy
 	jal drawBilly
 
-
 	jal addScore
     	
-    	#check collision first
+	#check collision
 	jal checkCollision
-	move $t2, $v0
-	bnez $t2, gameOver
+
+	#when collision happened, game over
+	bne $v0, $zero, gameOver
 	
-    	# delay between frames
-    	li $v0, 32
+    # delay between frames
+    li $v0, 32
 	li $a0, FRAME_DELAY
 	syscall
 
