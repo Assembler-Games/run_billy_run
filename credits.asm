@@ -1,7 +1,7 @@
 
 # END CREDITS CARD 
 .data
-.data
+
 
 mmioFinalScore: .asciiz "FINAL SCORE: "
 mmioHighScore: .asciiz "\nHIGH SCORE: "
