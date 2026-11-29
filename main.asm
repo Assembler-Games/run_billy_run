@@ -6,6 +6,7 @@
 # Purpose: 
 
 .include "macros.asm"
+.include "constants.asm"
 
 .data
 continue: .word 1 #variable use to check if continue
@@ -16,22 +17,27 @@ exitMsg: .asciiz "Exiting game...Have a great day!\n"
 .globl main
 
 main: 
+	jal initScreen
+	
 startNewGame:
 	#reset score for the new game
 	jal initScore
-
-	#Reset the continue variable
-    li $t0, 1
-    sw $t0, continue
+	
+	lw $a2, screenGray
+	jal fillScreen
+	
 
 	#initialize billy
 	jal initBilly
 	
-	# Draw Billy
-	jal drawBilly
+	#initialize obstacle timer
+	jal initObstacle
 	
 	# Draw Ground
 	jal drawGround
+
+	# Draw Billy
+	jal drawBilly
 
 gameLoop:
 	
@@ -44,58 +50,58 @@ gameLoop:
 	#calculate and update billy's position if billy is jumping
 	jal updateBillyPhysics
 
-	#move the obstacle
-	jal moveObstacle
 
-	#check collision first
+	#no collison, update the score
+	jal updateScore
+
+	# update obstacle -> move original obstacle leftwards
+	jal updateObstacle
+	
+	# draw billy
+	jal drawBilly
+
+	jal addScore
+    	
+	#check collision
 	jal checkCollision
 
 	#when collision happened, game over
 	bne $v0, $zero, gameOver
-
-	# draw billy
-	jal drawBilly
-
-	#Check if the player wants to quit
-    li $t0, 0
-    lw $t1, continue
-    beq $t0, $t1, quitGame
-
-	# delay between frames 
-	li $v0, 32
-	li $a0, 50
-	syscall
 	
-	j gameLoop
-
-exit:
-	li $v0, 10
+    # delay between frames
+    li $v0, 32
+	li $a0, FRAME_DELAY
 	syscall
+
+	j gameLoop
 
 gameOver:
 	#Print the final score after collision
-    jal printFinalScore
+    	jal printFinalScore
 
 	#Ask if the player wants to restart
-    jal askRestart
+    	jal askRestart
 
 	#restart the game when $v0==1
 	li $t0, 1
+	
     beq $v0, $t0, startNewGame
 	#quit the game
 	j quitGame
 
 quitGame:
 	li $v0, 4
-    la $a0, exitMsg
-    syscall
+    	la $a0, exitMsg
+    	syscall
 
 	li $v0, 10
-    syscall
+    	syscall
 
 # This are placed at the bottom because
 .include "billy.asm"
 .include "keyboard_input.asm"
 .include "render.asm"
 .include "score.asm"
+.include "obstacle.asm"
+.include "sound.asm"
 

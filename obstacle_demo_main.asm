@@ -3,6 +3,8 @@
 # Contributors: 
 # Last Modified: 11/07/2026
 # Purpose: 
+
+	
 .include "macros.asm"
 .data
 continue: .word 1 #variable use to check if continue
@@ -59,7 +61,7 @@ exit:
 	syscall
 
 
-# This are placed at the bottom because
+# This are placed at the bottom so they do not interfere with the initialization
 .include "billy.asm"
 .include "keyboard_input.asm"
 .include "render.asm"
