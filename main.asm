@@ -86,8 +86,8 @@ gameLoop:
 	#when collision happened, game over
 	bne $v0, $zero, gameOver
 	
-    # delay between frames
-    li $v0, 32
+    	# delay between frames
+    	li $v0, 32
 	li $a0, FRAME_DELAY
 	syscall
 
