@@ -169,7 +169,7 @@ menuSelectionDone:
 # ========================================
 
 menuClearScreen:
- li $t0, 0x10040000
+ lw $t0, heapBase
  li $t1, 8192
  li $t2, 0
 
@@ -198,7 +198,7 @@ menuDrawPixel:
  mul $t1, $t1, $t0
 
  # Load Bitmap Display base address
- li $t2, 0x10040000
+ lw $t2, heapBase
 
  # Calculate final memory address
  add $t2, $t2, $t1
@@ -288,7 +288,7 @@ columnLoop:
  mul $t0, $t0, $t1
 
  # Add framebuffer base
- li $t1, 0x10040000
+ lw $t1, heapBase
  add $t0, $t0, $t1
 
  # Draw pixel using selected color

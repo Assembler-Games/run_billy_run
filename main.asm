@@ -9,17 +9,35 @@
 .include "constants.asm"
 
 .data
-continue: .word 1 #variable use to check if continue
-exitMsg: .asciiz "Exiting game...Have a great day!\n"
+continue: .word 0
 
 .text
 
 .globl main
 
-main: 
+main:
+	# initialize game screen
 	jal initScreen
+
+menu:
+	jal showStartMenu
+
+	li $t0, 1
+	beq $v0, $t0, startNewGame
+
+	li $t0, 2
+	beq $v0, $t0, printInstructions
+
+	# if not start, exit
+	j quitGame
+
+printInstructions:
+	# show instructions and return to menu
+	jal showInstructions
+	j menu
 	
 startNewGame:
+
 	#reset score for the new game
 	jal initScore
 	
@@ -76,23 +94,16 @@ gameLoop:
 	j gameLoop
 
 gameOver:
-	#Print the final score after collision
-    	jal printFinalScore
+	# show game over message
+	jal showGameOver
 
-	#Ask if the player wants to restart
-    	jal askRestart
+	li $t9, 1
+	beq $v0, $t9, startNewGame
 
-	#restart the game when $v0==1
-	li $t0, 1
-	
-    beq $v0, $t0, startNewGame
-	#quit the game
-	j quitGame
+	j menu
 
 quitGame:
-	li $v0, 4
-    	la $a0, exitMsg
-    	syscall
+	jal showFarewell
 
 	li $v0, 10
     	syscall
@@ -104,4 +115,8 @@ quitGame:
 .include "score.asm"
 .include "obstacle.asm"
 .include "sound.asm"
-
+.include "instructions.asm"
+.include "menu.asm"
+.include "end_screen.asm"
+.include "fonts/fonts.asm"
+.include "credits.asm"
