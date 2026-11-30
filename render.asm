@@ -459,8 +459,10 @@ calculateAddress:
 drawHayBale:
 		addi $sp, $sp, -4
 		sw $ra, 0($sp)
-		
-		bltz $a0, returnDrawHayBale # if x < 0, skip drawing
+		# check if in bounds
+		jal checkIfInBounds
+		beq $v0, 0, returnDrawHayBale
+
 		jal calculateAddress
 		move $s0, $v0
 		
@@ -516,7 +518,9 @@ eraseHayBale:
 		addi $sp, $sp, -4
 		sw $ra, 0($sp)
 		
-		bltz $a0, returnEraseHayBale # if x < 0, skip drawing
+		jal checkIfInBounds
+		beq $v0, 0, returnEraseHayBale
+
 		jal calculateAddress
 		move $s0, $v0
 		
@@ -548,4 +552,25 @@ returnEraseHayBale:
 
 		jr $ra
 
+# Function: checkIfInBounds
+# Purpose: check if (x, y) is within screen bounds
+# Inputs: $a0=x, $a1=y
+# Output: $v0=1 if in bounds, 0 if not	
+checkIfInBounds:
+		# check if x or y is negative or beyond screen
+		bltz $a0, outOfBounds
+		bltz $a1, outOfBounds
+		bge $a0, SCREEN_WIDTH, outOfBounds
+		bge $a1, SCREEN_HEIGHT, outOfBounds
 
+		# calculate x max bounds
+		addiu $t0, $a0, HAYBALE_WIDTH
+		bgt $t0, SCREEN_WIDTH, outOfBounds
+		addiu $t0, $a1, HAYBALE_HEIGHT
+		bgt $t0, SCREEN_HEIGHT, outOfBounds
+
+		li $v0, 1
+		jr $ra
+outOfBounds:
+		li $v0, 0
+		jr $ra
