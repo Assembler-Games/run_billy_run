@@ -7,7 +7,25 @@ endRetryText: .asciiz "R RETRY"
 endQuitText: .asciiz "Q QUIT"
 
 endGoodbyeText: .asciiz "WELL PLAYED!"
-endTitleText: .asciiz "SEE YOU SOON!"
+
+creditsHeading: .asciiz "DEVELOPED BY"
+creditsGroup: .asciiz "GROUP FOUR"
+
+creditsName1: .asciiz "LIM"
+creditsName2: .asciiz "MUY"
+creditsName3: .asciiz "JOSE"
+creditsName4: .asciiz "LAHARI"
+creditsName5: .asciiz "MARGARET"
+
+# End Screen Colors
+.eqv END_GAME_BC 0x00FFB81C
+.eqv END_OVER_BC 0x00FF0000
+.eqv END_BUTTON_TEXT_BC 0x00FFB81C
+.eqv END_GOODBYE_BC 0x00FFB81C
+.eqv END_TITLE_BC 0x007BAE7F
+.eqv END_CREDITS_TITLE_BC 0x00FFB81C
+.eqv END_CREDITS_NAMES_BC 0x00FFE082
+
 
 .text
 
@@ -33,18 +51,18 @@ showGameOver:
     li $a0, 400
     syscall
 
-    # GAME in white
+    # GAME in Gold
     la $s1, endGameText
-    li $s2, 52
+    li $s2, 49
     li $s3, 17
-    li $a2, 0x00FFFFFF
+    li $a2, END_GAME_BC
     jal drawWord
 
     # OVER! in red
     la $s1, endOverText
     li $s2, 49
     li $s3, 28
-    li $a2, 0x00FF0000
+    li $a2, END_OVER_BC
     jal drawWord
 
     # Dramatic pause
@@ -77,14 +95,14 @@ showGameOver:
     la $s1, endRetryText
     li $s2, 17
     li $s3, 46
-    li $a2, 0x00FFCC33
+    li $a2, END_BUTTON_TEXT_BC
     jal drawWord
 
     # QUIT text
     la $s1, endQuitText
     li $s2, 72
     li $s3, 46
-    li $a2, 0x00FFCC33
+    li $a2, END_BUTTON_TEXT_BC
     jal drawWord
 
 gameOverInput:
@@ -118,9 +136,7 @@ gameOverDone:
     jr $ra
 
 
-
 # FAREWELL SCREEN
-
 
 showFarewell:
     addiu $sp, $sp, -16
@@ -139,23 +155,11 @@ showFarewell:
     li $a3, 56
     jal menuDrawBox
 
-    # SEE YOU SOON!
+    # WELL PLAYED!
     la $s1, endGoodbyeText
-    li $s2, 25
-    li $s3, 22
-    li $a2, 0x00FFCC33
-    jal drawWord
-
-    # Pause
-    li $v0, 32
-    li $a0, 700
-    syscall
-
-    # RUN BILLY RUN
-    la $s1, endTitleText
-    li $s2, 25
-    li $s3, 35
-    li $a2, 0x0000FF00
+    li $s2, 28
+    li $s3, 25
+    li $a2, END_GOODBYE_BC
     jal drawWord
 
     lw $s3, 0($sp)
@@ -165,3 +169,91 @@ showFarewell:
 
     addiu $sp, $sp, 16
     jr $ra
+
+
+# BITMAP END CREDITS
+
+showBitmapCredits:
+    addiu $sp, $sp, -16
+    sw $ra, 12($sp)
+    sw $s1, 8($sp)
+    sw $s2, 4($sp)
+    sw $s3, 0($sp)
+
+    # Pause after farewell
+    li $v0, 32
+    li $a0, 1500
+    syscall
+
+    # Clear previous screen
+    jal menuClearScreen
+
+    # Draw outer border
+    li $a0, 4
+    li $a1, 4
+    li $a2, 120
+    li $a3, 56
+    jal menuDrawBox
+
+    # DEVELOPED BY
+    la $s1, creditsHeading
+    li $s2, 28
+    li $s3, 9
+    li $a2, END_CREDITS_TITLE_BC
+    jal drawWord
+
+    # GROUP FOUR
+    la $s1, creditsGroup
+    li $s2, 34
+    li $s3, 18
+    li $a2, END_CREDITS_TITLE_BC
+    jal drawWord
+
+        # LIM
+    la $s1, creditsName1
+    li $s2, 23
+    li $s3, 30
+    li $a2, END_CREDITS_NAMES_BC
+    jal drawWord
+
+    # MUY
+    la $s1, creditsName2
+    li $s2, 85
+    li $s3, 30
+    li $a2, END_CREDITS_NAMES_BC
+    jal drawWord
+
+    # JOSE
+    la $s1, creditsName3
+    li $s2, 23
+    li $s3, 39
+    li $a2, END_CREDITS_NAMES_BC
+    jal drawWord
+
+    # LAHARI
+    la $s1, creditsName4
+    li $s2, 73
+    li $s3, 39
+    li $a2, END_CREDITS_NAMES_BC
+    jal drawWord
+
+    # MARGARET
+    la $s1, creditsName5
+    li $s2, 40
+    li $s3, 48
+    li $a2, END_CREDITS_NAMES_BC
+    jal drawWord
+
+    # Keep credits visible
+    li $v0, 32
+    li $a0, 4000
+    syscall
+
+    lw $s3, 0($sp)
+    lw $s2, 4($sp)
+    lw $s1, 8($sp)
+    lw $ra, 12($sp)
+
+    addiu $sp, $sp, 16
+    jr $ra
+
