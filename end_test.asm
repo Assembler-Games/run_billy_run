@@ -27,6 +27,11 @@ testQuit:
     syscall
 
     jal showFarewell
+    jal showBitmapCredits
+
+    li $v0, 32
+    li $a0, 2000
+    syscall
 
 testExit:
     li $v0, 10
@@ -36,3 +41,4 @@ testExit:
 .include "end_screen.asm"
 .include "fonts/fonts.asm"
 .include "credits.asm"
+

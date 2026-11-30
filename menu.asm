@@ -4,6 +4,21 @@ menuPlay:         .asciiz "P PLAY"
 menuQuit:         .asciiz "Q QUIT"
 menuInstructions: .asciiz "I INSTRUCTIONS"
 
+# Menu Border Colors
+.eqv MENU_TOP_BOTTOM_BC 0x00FFB81C
+.eqv MENU_LEFT_RIGHT_BC 0x007BAE7F
+
+# Menu Text Colors
+.eqv MENU_TITLE_BC 0x00FFB81C
+.eqv MENU_BUTTON_TEXT_BC 0x00FFB81C
+
+# Menu Button Border Colors
+.eqv MENU_BUTTON_TOP_BOTTOM_BC 0x00FFB81C
+.eqv MENU_BUTTON_LEFT_RIGHT_BC 0x00FFB81C
+
+# Background
+.eqv MENU_BACKGROUND_BC 0x00124734
+
 .text
 
 showStartMenu:
@@ -19,7 +34,7 @@ showStartMenu:
 
  addi $a0, $zero, 4
  addi $a1, $zero, 4
- li $a2, 0x00FFCC33
+ li $a2, MENU_TOP_BOTTOM_BC
  li $s0, 0
  li $s1, 120
 
@@ -33,7 +48,7 @@ drawTopBorder:
 topBorderDone:
  addi $a0, $zero, 4
  addi $a1, $zero, 59
- li $a2, 0x00FFCC33
+ li $a2, MENU_TOP_BOTTOM_BC
  li $s0, 0
  li $s1, 120
 
@@ -47,7 +62,7 @@ drawBottomBorder:
 bottomBorderDone:
  addi $a0, $zero, 4
  addi $a1, $zero, 4
- li $a2, 0x00FF00
+ li $a2, MENU_LEFT_RIGHT_BC
  li $s0, 0
  li $s1, 56
 
@@ -61,7 +76,7 @@ drawLeftBorder:
 leftBorderDone:
  addi $a0, $zero, 123
  addi $a1, $zero, 4
- li $a2, 0x00FF00
+ li $a2, MENU_LEFT_RIGHT_BC
  li $s0, 0
  li $s1, 56
 
@@ -78,7 +93,7 @@ rightBorderDone:
  la $s1, menuTitle
  li $s2, 25
  li $s3, 10
- li $a2, 0x00FFCC33
+ li $a2, MENU_TITLE_BC
  jal drawWord
 
  # PLAY button
@@ -106,21 +121,21 @@ rightBorderDone:
  la $s1, menuPlay
  li $s2, 20
  li $s3, 28
- li $a2, 0x00FFCC33
+ li $a2, MENU_BUTTON_TEXT_BC
  jal drawWord
 
  # QUIT text
  la $s1, menuQuit
  li $s2, 72
  li $s3, 28
- li $a2, 0x00FFCC33
+ li $a2, MENU_BUTTON_TEXT_BC
  jal drawWord
 
  # INSTRUCTIONS text
  la $s1, menuInstructions
  li $s2, 25
  li $s3, 46
- li $a2, 0x00FFCC33
+ li $a2, MENU_BUTTON_TEXT_BC
  jal drawWord
 
 menuInputLoop:
@@ -172,11 +187,12 @@ menuClearScreen:
  lw $t0, heapBase
  li $t1, 8192
  li $t2, 0
+ li $t3, MENU_BACKGROUND_BC
 
 menuClearLoop:
  beq $t2, $t1, menuClearDone
 
- sw $zero, 0($t0)
+  sw $t3, 0($t0)
 
  addi $t0, $t0, 4
  addi $t2, $t2, 1
@@ -223,8 +239,20 @@ nextLetter:
  # Handle exclamation mark
  li $t0, 33
  beq $t6, $t0, exclamationChar
+ 
+ # Handle numbers 0-9
+    li $t0, 48
+    blt $t6, $t0, checkColon
+
+    li $t0, 57
+    ble $t6, $t0, numberChar
+
+ checkColon:
+    li $t0, 58
+    beq $t6, $t0, colonChar
 
  # Uppercase A-Z lookup
+
  li $t0, 65
  blt $t6, $t0, skipChar
 
@@ -246,7 +274,25 @@ nextLetter:
  j startRows
 
 exclamationChar:
- la $t7, fontData
+    la $t7, fontData
+    j startRows
+
+numberChar:
+    addi $t6, $t6, -48
+
+    li $t7, 7
+    mul $t6, $t6, $t7
+
+    addi $t6, $t6, 189
+
+    la $t7, fontData
+    add $t7, $t7, $t6
+
+    j startRows
+
+colonChar:
+    la $t7, fontData
+    addi $t7, $t7, 259
 
 startRows:
  li $t8, 0
@@ -350,7 +396,7 @@ menuBoxTop:
 
  add $a0, $s0, $s4
  move $a1, $s1
- li $a2, 0x00FFCC33
+ li $a2, MENU_BUTTON_TOP_BOTTOM_BC
 
  jal menuDrawPixel
 
@@ -367,7 +413,7 @@ menuBoxBottom:
  add $a1, $s1, $s3
  addi $a1, $a1, -1
 
- li $a2, 0x00FFCC33
+ li $a2, MENU_BUTTON_TOP_BOTTOM_BC
  jal menuDrawPixel
 
  addi $s4, $s4, 1
@@ -382,7 +428,7 @@ menuBoxLeft:
  move $a0, $s0
  add $a1, $s1, $s4
 
- li $a2, 0x0000FF00
+ li $a2, MENU_BUTTON_LEFT_RIGHT_BC
  jal menuDrawPixel
 
  addi $s4, $s4, 1
@@ -399,7 +445,7 @@ menuBoxRight:
 
  add $a1, $s1, $s4
 
- li $a2, 0x0000FF00
+ li $a2, MENU_BUTTON_LEFT_RIGHT_BC
  jal menuDrawPixel
 
  addi $s4, $s4, 1

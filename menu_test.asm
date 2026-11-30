@@ -1,5 +1,6 @@
 .data
 testPlayMessage: .asciiz "PLAY selected! Game would start here.\n"
+fontTest: .asciiz "0123456789:"
 
 .text
 .globl main

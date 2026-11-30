@@ -2,10 +2,15 @@
 
 .data
 instructionsTitle: .asciiz "HOW TO PLAY"
-instruction1: .asciiz " SPACE TO JUMP"
-instruction2: .asciiz " DODGE OBSTACLES"
-instruction3: .asciiz " EARN POINTS"
+instruction1: .asciiz "SPACE TO JUMP"
+instruction2: .asciiz "DODGE OBSTACLES"
+instruction3: .asciiz "EARN POINTS"
 instructionsBack: .asciiz "B BACK"
+
+# Instructions Page Colors
+.eqv INSTRUCTIONS_TITLE_BC 0x00FFB81C
+.eqv INSTRUCTIONS_TEXT_BC 0x00FFE082
+.eqv INSTRUCTIONS_BACK_BC 0x00FFB81C
 
 .text
 
@@ -27,46 +32,40 @@ showInstructions:
     li $a3, 56
     jal menuDrawBox
 
-    # White title
+    # Gold title
     la $s1, instructionsTitle
     li $s2, 31
     li $s3, 9
-    li $a2, 0x00FFFFFF
+    li $a2, INSTRUCTIONS_TITLE_BC
     jal drawWord
 
         # Instruction 1
     la $s1, instruction1
-    li $s2, 20
+    li $s2, 15
     li $s3, 20
-    li $a2, 0x0000FF00
+    li $a2, INSTRUCTIONS_TEXT_BC
     jal drawWord
 
     # Instruction 2
     la $s1, instruction2
-    li $s2, 20
+    li $s2, 15
     li $s3, 30
-    li $a2, 0x0000FF00
+    li $a2, INSTRUCTIONS_TEXT_BC
     jal drawWord
 
     # Instruction 3
     la $s1, instruction3
-    li $s2, 20
+    li $s2, 15
     li $s3, 40
-    li $a2, 0x0000FF00
+    li $a2, INSTRUCTIONS_TEXT_BC
     jal drawWord
     
-    # BACK button
-    li $a0, 43
-    li $a1, 50
-    li $a2, 42
-    li $a3, 9
-    jal menuDrawBox
 
     # BACK text
     la $s1, instructionsBack
-    li $s2, 46
-    li $s3, 51
-    li $a2, 0x00FFCC33
+    li $s2, 43
+    li $s3, 49
+    li $a2, INSTRUCTIONS_BACK_BC
     jal drawWord
 
 instructionsWait:
